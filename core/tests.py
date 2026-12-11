@@ -62,7 +62,7 @@ class ImportCnaeTestCase(TestCase):
                 call_command("import_cnae")
 
         self.assertFalse(CNAE.objects.filter(code="12312345", description="cultivo de açai").exists())
-    def test_sqlinjection_import_cnae_invalid_code(self):
+    def test_sqlinjection_import_cnae_description(self):
         with TemporaryDirectory() as temp_root:
             archive_path = Path(temp_root) / "data" / "cnpj" / "2026-01" / "Cnaes.zip"
             archive_path.parent.mkdir(parents=True)
