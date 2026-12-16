@@ -19,7 +19,7 @@ html2text>=2020.1.16
 
 # Code analysis and documentation
 autopep8>=2.0.0
-pylint>=3.0.0
+pylint>=4.0.9
 black>=23.0.0
 
 # Testing
