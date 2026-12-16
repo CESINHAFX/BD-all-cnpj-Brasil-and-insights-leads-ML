@@ -396,8 +396,6 @@ O CD será configurado depois da escolha do ambiente de produção. O fluxo prev
 
 ## Referências do processo
 
-- [ESTRUTURA-ENGENHARIA-CONTEXTO](ESTRUTURA-ENGENHARIA-CONTEXTO/README.md)
-- [SDLC de engenharia de contexto](ESTRUTURA-ENGENHARIA-CONTEXTO/SDLC.md)
 - [Documentação oficial do CNPJ](https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj)
 - [GitHub Copilot Best Practices](https://docs.github.com/en/enterprise-cloud@latest/copilot/tutorials/coding-agent/get-the-best-results)
 
