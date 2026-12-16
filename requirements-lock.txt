@@ -1,6 +1,6 @@
 asarPy==1.0.1
 asgiref==3.11.1
-astroid==4.0.4
+astroid==4.4.1
 autopep8==2.3.2
 Bandit==1.9.4
 beautifulsoup4==4.15.0
