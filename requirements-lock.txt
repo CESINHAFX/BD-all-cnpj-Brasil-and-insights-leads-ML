@@ -34,7 +34,7 @@ mypy_extensions==1.1.0
 nab==0.0.18
 nab-index==0.0.18
 nab-markersets==0.0.18
-nab-project==0.0.18
+nab-project==0.0.33
 nab-provider==0.0.18
 nab-resolver==0.0.18
 packageurl-python==0.17.6
