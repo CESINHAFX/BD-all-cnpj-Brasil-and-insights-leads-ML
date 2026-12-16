@@ -48,7 +48,7 @@ pip_api==0.0.35
 pip_audit==2.10.1
 pipdeptree==4.2.5
 platformdirs==4.10.1
-pluggy==1.6.0
+pluggy==1.7.0
 py-serializable==2.1.0
 pycodestyle==2.14.0
 pycparser==3.0
