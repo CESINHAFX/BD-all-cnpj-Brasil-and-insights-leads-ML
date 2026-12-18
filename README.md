@@ -349,6 +349,7 @@ A cada pull request, executar no mínimo:
 
 ```bash
 python manage.py check
+python manage.py makemigrations
 python manage.py test
 ```
 
