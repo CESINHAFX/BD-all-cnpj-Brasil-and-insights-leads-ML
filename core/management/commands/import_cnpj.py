@@ -2,7 +2,7 @@
 import io
 import zipfile
 from django.core.management.base import BaseCommand
-from core.models import Company , CNAE, Establishment
+from core.models import Company , CNAE, Establishment, CNAE_SECONDARY
 import csv
 from decimal import Decimal
 from django.db import transaction
@@ -15,7 +15,7 @@ class Command(BaseCommand):
         establishments = []
         total_establishments = 0
         total = 0
-        cnpj_dir = settings.BASE_DIR / "data" / "cnpj" / "2026-01"
+        cnpj_dir = settings.BASE_DIR / "2026-01"
         for archive_path in sorted(cnpj_dir.glob("Empresas*.zip")):
             with zipfile.ZipFile(archive_path) as rb:
                 for row in rb.namelist():
@@ -26,8 +26,6 @@ class Command(BaseCommand):
                         )
                         reader = csv.reader(text_file, delimiter=';')
                         for row in reader:
-                            if len(row) != 7:
-                                continue
                             company = Company(
                                 cnpj=row[0],
                                 legal_name=row[1],
@@ -60,16 +58,15 @@ class Command(BaseCommand):
                         )
                         reader = csv.reader(text_file, delimiter=';')
                         for row in reader:
-                            if len(row) != 30:
-                                continue
                             company_id = company_map.get(row[0])
-                            cnae_id = cnae_map.get(row[11])
+                            cnae_main_id = cnae_map.get(row[11])
+                            cnae_secondary_id = cnae_map.get(row[12])
                             if company_id:
                                 # Assuming you have a model for Establishment with fields company_id and cnae_id
                                 establishment = Establishment(
                                     company_id=company_id,
-                                    cnae_main_id=cnae_map.get(row[11]),
-                                    
+                                    cnae_main_id=cnae_main_id,
+                                    cnae_secondary_id=cnae_secondary_id,
                                     cnpj=row[0] + row[1] + row[2],
                                     establishment_type=row[3],
                                     trade_name=row[4],
@@ -83,7 +80,7 @@ class Command(BaseCommand):
                                     state=row[19],
                                     website=None,
 
-                                    # Add other fields as necessary
+                                    
                                 )
                                 establishments.append(establishment)
                                 if len(establishments) == 5000:
@@ -98,6 +95,3 @@ class Command(BaseCommand):
                 total_establishments += len(establishments)
                 establishments = []
                 print(total_establishments)
-
-                        
-

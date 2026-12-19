@@ -21,6 +21,7 @@ class Establishment(models.Model):
         ("1", 'Matriz'),
         ("2", 'Filial'),
     ]
+    
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name='establishments')
     address = models.TextField()
     city = models.CharField(max_length=100, db_index=True)
@@ -36,7 +37,7 @@ class Establishment(models.Model):
     date_opened = models.DateField(blank=True, null=True)
     registration_status = models.CharField(max_length=100, blank=True, null=True)
     cnae_main = models.ForeignKey('CNAE', on_delete=models.PROTECT, blank=True, null=True, related_name='establishments_main')
-    cnae_secondary = models.ManyToManyField('CNAE', related_name='establishments_secondary', blank=True)
+    cnae_secondary = models.ManyToManyField("CNAE_SECONDARY", related_name='establishments_secondary', blank=True)
     website = models.URLField(blank=True, null=True)
 
     def __str__(self):
@@ -52,7 +53,15 @@ class CNAE(models.Model):
 
     def __str__(self):
         return f"{self.code} - {self.description}"
+    
+class CNAE_SECONDARY(models.Model):
+    ID = models.AutoField(primary_key=True)
+    cnae = models.ForeignKey(CNAE, on_delete=models.PROTECT, related_name='cnaes')
+    establishment = models.ForeignKey(Establishment, on_delete=models.CASCADE, related_name='establishments')
+    cnpj = models.CharField(max_length=14)
 
+    def __str__(self):
+        return f"{self.establishment} - {self.cnae}"
 class Partner(models.Model):
 
     Classification_choices = [

@@ -334,7 +334,9 @@ git add README.md
 git commit -m "docs: organize SDLC do projeto"
 git push
 ```
-
+sudo su - postgres -c "psql -c \"CREATE USER cesar WITH SUPERUSER PASSWORD 'cesar';\""
+sudo su - postgres -c "psql -c \"ALTER USER cesar WITH LOGIN SUPERUSER PASSWORD 'cesar';\""
+export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as g; print(g())')"
 ### Branches e pull requests
 
 - `main`: versão revisada e protegida;
