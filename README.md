@@ -1,5 +1,26 @@
 # BD-all-cnpj-Brasil-and-insights-leads-ML
 
+## hff data exc cmd 
+# Criar ambiente virtual
+python -m venv .venv
+
+source .venv/bin/activate
+# verificar versao do hff
+hf --version
+# fazer login 
+hf auth login
+
+# confirmar login e usuario
+hf auth whoami
+# verificar espaço e criar pasta
+df -h /.../...
+mkdir -p /..../...
+# baixar todo data do repositorio hff
+hf download cesarengibm/banco-cnpj-brasil \
+  --repo-type dataset \
+  --local-dir /workspaces/BD-all-cnpj-Brasil-and-insights-leads-ML/
+# Ativar ambiente
+source .venv/bin/activate
 Plataforma Django para importar, organizar e analisar dados públicos de empresas brasileiras, relacionar empresas, CNAEs e sócios, apoiar a prospecção comercial e futuramente gerar insights com Machine Learning.
 
 O projeto combina Django ORM, SQL, ETL em lotes, administração Django e integrações externas autorizadas. Toda fonte externa deve ser usada de acordo com sua API, termos de uso, limites de requisição, política de privacidade e regras aplicáveis de `robots.txt`.
@@ -333,10 +354,17 @@ git diff
 git add README.md
 git commit -m "docs: organize SDLC do projeto"
 git push
+
 ```
+# install django-extensions
+pip install django-extensions
+sudo service postgresql status
+# Se estiver parado:
+sudo service postgresql start
 sudo su - postgres -c "psql -c \"CREATE USER cesar WITH SUPERUSER PASSWORD 'cesar';\""
 sudo su - postgres -c "psql -c \"ALTER USER cesar WITH LOGIN SUPERUSER PASSWORD 'cesar';\""
 export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as g; print(g())')"
+python -m pip install --upgrade -r requirements-dev.txt
 ### Branches e pull requests
 
 - `main`: versão revisada e protegida;

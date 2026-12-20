@@ -15,7 +15,7 @@ class Command(BaseCommand):
         establishments = []
         total_establishments = 0
         total = 0
-        cnpj_dir = settings.BASE_DIR / "2026-01"
+        cnpj_dir = settings.BASE_DIR / "tmp" / "cnpj_data"
         for archive_path in sorted(cnpj_dir.glob("Empresas*.zip")):
             with zipfile.ZipFile(archive_path) as rb:
                 for row in rb.namelist():
