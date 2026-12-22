@@ -10,7 +10,13 @@ venv/
 db.sqlite3
 media/
 staticfiles/
+static/
 2026-01/
+
+# Generated architecture outputs
+projeto.dot
+projeto.png
+core.png
 
 # OS
 .DS_Store

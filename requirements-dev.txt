@@ -11,3 +11,4 @@ huggingface_hub==2.8.0
 Django==6.0.11
 django-extensions==4.1
 pygraphviz==2.0.4
+graphviz

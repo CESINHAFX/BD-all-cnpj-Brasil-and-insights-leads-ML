@@ -20,5 +20,5 @@ from core import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('companies/', include('core.urls')),
+    path('core/', include('core.urls')),
 ]

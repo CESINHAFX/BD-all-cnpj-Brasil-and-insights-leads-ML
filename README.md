@@ -1,9 +1,8 @@
 # BD-all-cnpj-Brasil-and-insights-leads-ML
 
-## hff data exc cmd 
+##
 # Criar ambiente virtual
 python -m venv .venv
-
 source .venv/bin/activate
 # verificar versao do hff
 hf --version
@@ -358,11 +357,28 @@ git push
 ```
 # install django-extensions
 pip install django-extensions
-sudo service postgresql status
-# Se estiver parado:
-sudo service postgresql start
-sudo su - postgres -c "psql -c \"CREATE USER cesar WITH SUPERUSER PASSWORD 'cesar';\""
-sudo su - postgres -c "psql -c \"ALTER USER cesar WITH LOGIN SUPERUSER PASSWORD 'cesar';\""
+
+# PostgreSQL
+sudo systemctl enable --now postgresql
+sudo -u postgres createuser --superuser --pwprompt cesar
+psql -U cesar -d postgres -W senha
+sudo -u postgres psql #acessar sem senha como adm local
+-U cesar: usuário
+-d postgres: banco
+-W: solicita a senha
+sudo systemctl status postgresql
+## DOCS
+docs/arquitetura.drawio
+docs/arquitetura.png
+# GRAPH_MODELS PYGRAPHVIZ
+ARQUIVOS ESPECIFICOS:
+python manage.py graph_models core --pygraphviz -g -o core.png
+flatpak-spawn --host dot -V #verificar se dot esta instalado pra depois gerar o png
+flatpak-spawn --host dot -Tpng projeto.dot -o projeto.png
+PRO PROJETO INTEIRO:
+python manage.py graph_models --pygraphviz -a -g \
+  --exclude-models ContentType,Permission,Group,LogEntry,Session \
+  -o core.png
 export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as g; print(g())')"
 python -m pip install --upgrade -r requirements-dev.txt
 ### Branches e pull requests
@@ -377,10 +393,12 @@ python -m pip install --upgrade -r requirements-dev.txt
 
 A cada pull request, executar no mínimo:
 
-```bash
+```bash django
+python manage.py import_cnpj #executar scrip
 python manage.py check
 python manage.py makemigrations
 python manage.py test
+python manage.py migrate #criar as tabelas do models
 ```
 
 A CI deverá evoluir para incluir lint, validação de migrations, testes de importação com fixtures pequenas, verificação de segurança e validação de Markdown. Falhas devem bloquear o merge até correção ou justificativa registrada.
@@ -437,3 +455,164 @@ O CD será configurado depois da escolha do ambiente de produção. O fluxo prev
 - `Pendente de validação`: precisa de teste ou confirmação.
 - `Pendente de decisão`: depende de regra de negócio ou escolha técnica.
 - `Fora do escopo`: não será tratado na entrega atual.
+
+### ciclo django
+Você já estruturou os pilares fundamentais da aplicação: a camada de dados (`models.py`), a automação de ingestão via ETL (conectado ao Hugging Face), a validação de dados (`tests.py`) e a gestão de dependências (`requirements.txt`).
+
+No ecossistema Django, o desenvolvimento segue o padrão arquitetural **MVT (Model-View-Template)**. Com base nas fontes, o ciclo de desenvolvimento incremental que você deve seguir para construir o restante dos arquivos do projeto é o seguinte:
+
+---
+
+### 1. Aplicação de Migrações e Execução da Ingestão (`makemigrations` & `migrate`)
+Com as classes de modelo prontas em `models.py` e o aplicativo devidamente registrado na lista `INSTALLED_APPS` do `settings.py`:
+* **Gerar Migrações:** Execute `python manage.py makemigrations` no terminal para que o Django analise seu `models.py` e crie os scripts de migração na pasta `migrations/`.
+* **Aplicar no Banco:** Execute `python manage.py migrate` para transformar suas classes de modelo em tabelas reais do banco de dados.
+* **Executar o Ingestor:** Rode o seu script de importação para carregar os dados brutos do Hugging Face. Lembre-se de utilizar cargas em lote com `bulk_create` e transações atômicas (`transaction.atomic()`) para garantir a integridade e eficiência do processo.
+
+---
+
+### 2. Registro no Painel Administrativo (`admin.py`)
+Antes de construir as telas do usuário final, registre seus modelos no arquivo `admin.py`:
+* Ao registrar os modelos no `admin.py`, você ativa a interface administrativa gerada automaticamente pelo Django.
+* Isso permite inspecionar visualmente os dados importados do Hugging Face, validar relacionamentos e realizar operações manuais de CRUD sem precisar de telas customizadas prontas.
+Crie o superusuário pelo comando `python manage.py createsuperuser`.
+Não versione credenciais de acesso.
+---
+
+### 3. Construção da Lógica de Negócios (`views.py`)
+No arquivo `views.py`, você constrói as funções ou classes de visualização para determinar **quais dados** devem ser processados e apresentados:
+* **Consultas via ORM:** Utilize os métodos do ORM (`Customer.objects.all()`, `.filter()`, etc.) para buscar os registros no banco de dados.
+* **Tipo de View:** Escolha entre **Function-Based Views (FBV)** para fluxos simples ou **Class-Based Views (CBV / Generics)** como `ListView` e `DetailView` para reutilização e padronização de código.
+
+---
+
+### 4. Roteamento e Mapeamento de URLs (`urls.py`)
+Para que o servidor saiba qual view chamar quando uma requisição HTTP for feita:
+* **No `urls.py` do aplicativo:** Crie a lista `urlpatterns` e adicione caminhos com a função `path('rota/', views.minha_view, name='nome_da_rota')`.
+* **No `urls.py` do projeto principal:** Mapeie o prefixo da rota para o arquivo do app utilizando a função `include()`.
+
+---
+
+### 5. Apresentação e Estilização (`templates/` & `static/`)
+Após definir quais dados serão apresentados na view, crie a camada de interface:
+* **Templates HTML:** Crie uma pasta `templates/<nome_do_app>/` para servir como namespace (evitando conflito de nomes de arquivos entre diferentes aplicativos). Utilize a linguagem de templates do Django (`{% for %}`, `{% if %}`, `{{ variavel }}`) para renderizar os dados dinamicamente.
+* **Estáticos (CSS/JS):** Adicione arquivos estáticos na pasta `static/` e carregue-os nos arquivos HTML usando a tag `{% load static %}`.
+* **Renderização:** Na view, retorne a função `render(request, 'nome_do_app/template.html', context)` para combinar os dados com o layout.
+
+---
+
+### 6. Expansão de Testes e Validação (`tests.py`)
+Com as rotas e views criadas, expanda seu arquivo `tests.py`:
+* Escreva testes unitários para validar se as views estão retornando o código de status HTTP correto (como `200 OK` para sucesso ou `404 Not Found` para itens inexistentes) e se formulários via `POST` persistem os dados adequadamente no banco.
+* Execute periodicamente o comando `python manage.py test` para rodar a suíte de validações e garantir que nada se quebre ao adicionar novos recursos.
+
+---
+
+### 🔄 O Loop Diário de Desenvolvimento (Fluxo Contínuo):
+```text
+1. Modificar/Criar Modelos ou ETL  ---> 2. Rodar makemigrations / migrate
+               │
+               ▼
+4. Ajustar Templates e CSS        <--- 3. Criar/Atualizar Views e URLs
+               │
+               ▼
+5. Rodar python manage.py test   ---> 6. Atualizar requirements.txt (se instalar pacotes)
+```
+
+Seguindo essa sequência modular, você garante que a camada de dados esteja sempre estável antes de expô-la nas views e templates.
+
+
+## ciclo SDLC
+A sua sequência captura muito bem a essência da progressão lógica, mas para ficar totalmente precisa com a estrutura formal do **SDLC (Software Development Lifecycle)**, falta incluir uma etapa crucial entre a Implementação e a Produção: a fase de **Testes e Verificação**.
+
+Abaixo está a confirmação e o detalhamento de como cada uma dessas fases se encadeia segundo as fontes:
+
+### 1. Requisitos e Análise
+* É a fase inicial onde se definem o escopo, as metas e as necessidades dos usuários e do negócio.
+* São produzidos os documentos formais de **URS** (*User Requirement Specification*), **SRS** (*Software Requirement Specification*) e **BRS / SysRS** (*System/Business Requirement Specification*).
+
+### 2. Design e Arquitetura
+* Onde a estrutura técnica e o *blueprint* do sistema são projetados.
+* Define-se a arquitetura de software, a modelagem de dados e as regras de negócio, gerando o **SDD** (*Software Design Document*).
+Para criar a **arquitetura de um projeto em Django** do zero, você deve estruturar a aplicação seguindo a abordagem de um **monólito modular**. Esse processo consiste em configurar um contêiner global (o projeto) e dividi-lo em pequenos módulos reutilizáveis (os aplicativos), organizados sob o padrão **MVT (Model-View-Template)**.
+
+Abaixo está o passo a passo completo para planejar e montar a arquitetura do seu projeto, com base no ciclo de desenvolvimento recomendado pelas fontes:
+
+---
+
+#### 1. Planejamento do Domínio e Dados
+Antes de escrever o código, defina o fluxo de informação e os requisitos:
+* **Identificar as entidades de domínio:** Mapeie quais tabelas e objetos existirem no sistema (ex: clientes, produtos, interações).
+* **Layouts de dados e ETL:** Defina a fonte de onde os dados brutos virão (como seu repositório no Hugging Face) e como o script de normalização/ingestão salvará essas informações no banco de dados.
+
+---
+
+#### 2. Inicialização da Estrutura Base do Projeto
+A criação da estrutura de pastas do projeto é feita com utilitários de linha de comando:
+1. **Ambiente Virtual e Dependências:** Crie um ambiente isolado (`virtualenv`) e instale o Django.
+2. **Criar o Projeto (Contêiner Global):** Execute o comando `django-admin startproject nome_do_projeto`.
+   * Isso gera a pasta raiz do projeto contendo o executor de comandos **`manage.py`**, além dos arquivos globais **`settings.py`** (configurações) e **`urls.py`** (roteamento principal).
+
+---
+
+#### 3. Modularização através de Aplicativos (`Apps`)
+Em vez de colocar todo o código em um único lugar, divida a aplicação por funcionalidades (módulos):
+1. **Criar o App:** Dentro do diretório do projeto, rode `python manage.py startapp nome_do_app` (ex: `customers`). Isso gera o esqueleto do aplicativo com arquivos como `models.py`, `views.py`, `admin.py`, `apps.py` e `tests.py`.
+2. **Registrar o App:** No arquivo `settings.py` do projeto principal, adicione o novo aplicativo à lista **`INSTALLED_APPS`** apontando para a classe de configuração em `apps.py` (ex: `'customers.apps.CustomersConfig'`).
+
+---
+
+#### 4. Camada de Dados e Migrações (Model & Database)
+1. **Configurar o Banco de Dados:** No `settings.py`, configure o dicionário **`DATABASES`** apontando para o mecanismo correto (como PostgreSQL ou SQLite) com o nome do banco, usuário e senha.
+2. **Modelagem de Dados (`models.py`):** Crie as classes herdadas de `models.Model` para representar suas tabelas, atributos (`CharField`, `EmailField`, etc.) e relacionamentos (`ForeignKey`).
+3. **Execução de Migrações:** Converta suas classes Python em tabelas do banco rodando os comandos `python manage.py makemigrations` e `python manage.py migrate`.
+
+---
+
+#### 5. Camada de Roteamento de URLs (`urls.py`)
+Organize a navegabilidade em duas camadas:
+* **`urls.py` do App:** Crie um arquivo `urls.py` dentro da pasta do aplicativo com a lista `urlpatterns` mapeando cada caminho `path('rota/', views.minha_view)` para sua view.
+* **`urls.py` do Projeto:** No arquivo global de URLs, utilize o método `include()` para delegar os prefixos de URL para o `urls.py` de cada app específico.
+
+---
+
+#### 6. Camada de Lógica de Negócios e Administração (`views.py` e `admin.py`)
+* **`views.py`:** Escreva a lógica para processar as requisições HTTP. Você pode usar **Function-Based Views (FBV)** para fluxos simples ou **Class-Based Views (CBV / Generics)** como `ListView` ou `DetailView` para operações padronizadas de consulta.
+* **`admin.py`:** Registre seus modelos no arquivo `admin.py` do aplicativo para ter acesso imediato a uma interface gráfica administrativa de gerenciamento de dados sem precisar criar telas do zero.
+
+---
+
+#### 7. Camada de Apresentação e Estáticos (`templates/` e `static/`)
+* **Templates HTML:** Organize seus templates na pasta `templates/<nome_do_app>/` (criando um namespace) e utilize a linguagem de templates do Django para renderizar dados dinâmicos.
+* **Arquivos Estáticos (CSS, JS, Imagens):** Guarde arquivos estáticos na pasta `static/<nome_do_app>/`. Em produção, defina as variáveis `STATIC_ROOT` e `STATIC_URL` no `settings.py` e execute o comando `python manage.py collectstatic` para reunir todos os estáticos em uma única pasta.
+
+---
+
+#### 8. Validação e Controle de Qualidade (`tests.py` & `requirements.txt`)
+* **Testes Unitários:** Escreva os testes no arquivo `tests.py` para validar a persistência de modelos e a resposta das views, rodando o comando `python manage.py test`.
+* **Gestão de Dependências:** Mantenha o arquivo `requirements.txt` atualizado para garantir que o ambiente possa ser reproduzido facilmente.
+
+---
+
+
+
+### 3. Desenvolvimento / Implementação (Codificação)
+* Fase prática em que o código-fonte (Front-end e Back-end) é efetivamente escrito com base nas especificações do Design.
+* *(No seu projeto Django, a criação dos modelos, views, admin e a carga inicial de dados entram exatamente aqui).*
+
+### 4. Testes e Verificação *(Etapa intermediária fundamental)*
+* Onde se valida se a aplicação realmente funciona como esperado e se atende às especificações descritas no SRS.
+* Inclui testes unitários, testes de integração, testes de regressão e o **UAT** (*User Acceptance Testing*) antes da liberação.
+
+### 5. Implantação / Produção (Deployment)
+* O software aprovado nos testes é lançado no ambiente de produção para os usuários finais.
+* Práticas de **Entrega Contínua (CD)** automatizam esse movimento de código testado para produção.
+
+### 6. Manutenção e Operação
+* Processo contínuo pós-lançamento focado em suporte, monitoramento de performance, correção de falhas e atualizações.
+
+---
+
+**Resumo:** O seu fluxo (`Requisitos (URS/SRS/BRS) -> Design -> Desenvolvimento -> Produção`) está correto na essência, bastando inserir a etapa de **Testes e Verificação** logo após o Desenvolvimento para garantir que nada vá quebrado para Produção!
+## fontes da teoria
+/home/arch/Downloads/Microservices   /home/arch/Downloads/Sec app-DEVOPS      /home/arch/Downloads/Introduction Docker
