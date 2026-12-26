@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 venv/
 .env
+README.md
 
 # Django
 db.sqlite3

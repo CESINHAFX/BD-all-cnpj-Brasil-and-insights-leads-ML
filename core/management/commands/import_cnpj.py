@@ -46,8 +46,8 @@ class Command(BaseCommand):
                 total += len(companies)
                 companies = []
                 print(total)
-        company_map = dict(Company.objects.values_list('cnpj', 'id'))
-        cnae_map = dict(CNAE.objects.values_list('code', 'id'))
+        
+        
         for archive_path in sorted(cnpj_dir.glob("Estabelecimentos*.zip")):
             with zipfile.ZipFile(archive_path) as rb:
                 for row in rb.namelist():
@@ -58,15 +58,11 @@ class Command(BaseCommand):
                         )
                         reader = csv.reader(text_file, delimiter=';')
                         for row in reader:
-                            company_id = company_map.get(row[0])
-                            cnae_main_id = cnae_map.get(row[11])
-                            cnae_secondary_id = cnae_map.get(row[12])
-                            if company_id:
+                                
                                 # Assuming you have a model for Establishment with fields company_id and cnae_id
                                 establishment = Establishment(
-                                    company_id=company_id,
-                                    cnae_main_id=cnae_main_id,
-                                    cnae_secondary_id=cnae_secondary_id,
+                                    cnae_main_id=row[11],
+                                    cnae_secondary_id=row[12],
                                     cnpj=row[0] + row[1] + row[2],
                                     establishment_type=row[3],
                                     trade_name=row[4],
@@ -79,8 +75,6 @@ class Command(BaseCommand):
                                     email=row[27],
                                     state=row[19],
                                     website=None,
-
-                                    
                                 )
                                 establishments.append(establishment)
                                 if len(establishments) == 5000:

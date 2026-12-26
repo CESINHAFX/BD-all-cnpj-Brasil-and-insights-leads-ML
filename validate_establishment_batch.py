@@ -39,7 +39,7 @@ def process_and_persist_batch(rows, batch_size=5000):
     secondary_cnae_codes_in_batch = {
         code.strip()#remove espaçoes vazios nas estremidades de code
         for row in rows
-        for code in row[12].split(",")#seára a lista de códigos por vírgula
+        for code in row[12].split(",")#separa a lista de códigos por vírgula
         if code.strip()# se code n tiver espações vazios na extremidade, inclui no conjunto
     }# limpa o data
 
@@ -49,11 +49,9 @@ def process_and_persist_batch(rows, batch_size=5000):
             "id",
         )
     )#cria um dicionario company_map e atribui cahave valor com os objetos cnpj e id do models company
-    cnae_codes_in_batch = (
-        main_cnae_codes_in_batch | secondary_cnae_codes_in_batch
-    )
+
     cnae_map = dict(
-        CNAE.objects.filter(code__in=cnae_codes_in_batch).values_list(
+        CNAE.objects.filter(code__in=main_cnae_codes_in_batch).values_list(
             "code",
             "id",
         )
@@ -64,7 +62,7 @@ def process_and_persist_batch(rows, batch_size=5000):
 
     for row in rows: #itera sobre cada linha do lote de dados 
         company_id = company_map.get(row[0])# obtem o id correspondente ao cnpj da linha atual
-        if company_id is None:# se não encontrar o id correspondente ao cnpj, pula para a próxima linha
+        if company_id is None:# se não encontrar o id correspondente ao cnpj pra prox linha do loop
             continue
 
         complete_cnpj = row[0] + row[1] + row[2] #extrai o cnpj completo composto por cnpj base[row[0]], filialrow[row[1]] e dígito verificador[row[2]]

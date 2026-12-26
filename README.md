@@ -1,9 +1,11 @@
 # BD-all-cnpj-Brasil-and-insights-leads-ML
 
-##
+## 
 # Criar ambiente virtual
 python -m venv .venv
+
 source .venv/bin/activate
+export DJAexport DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as g; print(g())')"
 # verificar versao do hff
 hf --version
 # fazer login 
@@ -53,7 +55,6 @@ O projeto combina Django ORM, SQL, ETL em lotes, administração Django e integr
 - Integrações com APIs externas autorizadas.
 - Pipeline de Machine Learning para perguntas empresariais.
 - Insights explicáveis, monitoramento, CI/CD e implantação de produção.
-
 ## Dados e arquitetura atual
 
 A base oficial da Receita Federal contém arquivos de grande volume, incluindo Empresas, Estabelecimentos, Sócios, Municípios e tabelas de referência. Os arquivos brutos devem permanecer versionados por origem, período e checksum quando possível, mas não devem ser carregados integralmente na memória nem armazenados no Git.
@@ -354,6 +355,7 @@ git add README.md
 git commit -m "docs: organize SDLC do projeto"
 git push
 
+
 ```
 # install django-extensions
 pip install django-extensions
@@ -394,7 +396,7 @@ python -m pip install --upgrade -r requirements-dev.txt
 A cada pull request, executar no mínimo:
 
 ```bash django
-python manage.py import_cnpj #executar scrip
+python manage.py import_cnpj #executar script
 python manage.py check
 python manage.py makemigrations
 python manage.py test
@@ -457,7 +459,7 @@ O CD será configurado depois da escolha do ambiente de produção. O fluxo prev
 - `Fora do escopo`: não será tratado na entrega atual.
 
 ### ciclo django
-Você já estruturou os pilares fundamentais da aplicação: a camada de dados (`models.py`), a automação de ingestão via ETL (conectado ao Hugging Face), a validação de dados (`tests.py`) e a gestão de dependências (`requirements.txt`).
+Você já estruturou os pilares fundamentais da aplicação: a camada de dados (`models.py`), a automação de ingestão via ETL (conectado ao Hugging Face), a validação de dados (`tests.py`) e a gestão de dependências (`requirements.txt`). 
 
 No ecossistema Django, o desenvolvimento segue o padrão arquitetural **MVT (Model-View-Template)**. Com base nas fontes, o ciclo de desenvolvimento incremental que você deve seguir para construir o restante dos arquivos do projeto é o seguinte:
 
@@ -475,8 +477,10 @@ Com as classes de modelo prontas em `models.py` e o aplicativo devidamente regis
 Antes de construir as telas do usuário final, registre seus modelos no arquivo `admin.py`:
 * Ao registrar os modelos no `admin.py`, você ativa a interface administrativa gerada automaticamente pelo Django.
 * Isso permite inspecionar visualmente os dados importados do Hugging Face, validar relacionamentos e realizar operações manuais de CRUD sem precisar de telas customizadas prontas.
-Crie o superusuário pelo comando `python manage.py createsuperuser`.
-Não versione credenciais de acesso.
+superuser:
+user:superusar_adm
+senha:abc123
+email:xxxx@gmail.com
 ---
 
 ### 3. Construção da Lógica de Negócios (`views.py`)
