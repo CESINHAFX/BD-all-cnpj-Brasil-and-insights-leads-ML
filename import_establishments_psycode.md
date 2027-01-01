@@ -10,111 +10,193 @@ def parser_date(value)
     tratar excessao ValueError:
         retorna none
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 def process_and_persist_bach(data, bach_size=5000):
-    dentro de um conj de linhas(é o lote) extrai o indice 0 de cada linha que representa o cnpj basico
-    dentro de um conj de linhas(é o lote) extrai o indice 11 de cada linha que representa o cnae principal
-    secondary_cnaes_code_in_bach = {
-        remove espaçoes vazios nas estremidades de code
+    """"""
+    cnpjs_in_bach=dentro de um conj de linhas(é o lote) extrai o indice 0 de cada linha que representa o cnpj basico
+    main_cnae_codes_in_batch =dentro de um conj de linhas(é o lote) extrai o indice 11 de cada linha que representa o cnae principal dentro do lote
+
+    secondary_cnaes_code_in_batch = {
+        remove espaços vazios nas estremidades de code
         para cada linha in rows
-        para cada code in row separa a lista de códigos por vírgula
-        condição verifica se code esta normalizado sem espaços nas extremidades
+        para cada code in row[indice que extrai o secondary_cnaes_code_in_batch] separa a lista de códigos por vírgula
+        condição verifica se strip foi executado com sucesso
     }#limpar o data
 
-    #cria um dicionario company_map e atribui chave valor com os objetos cnpj e id do models company com filtro cnpj__in
-    #cria um dicionario cnae_map e atribui chave valor com os objetos code e id do models cnae com filtro code__in
+    #company_map =  cria dicionario(
+        busca objetos do models company filtrando com argumento cnpj__in recebendo  dentro de um conj de linhas(é o lote) extrai o      indice 0 de cada linha que representa o cnpj basico depois executa a função que atribui valores para todas as rows incluidas no conj que extrai o indice 0 de cada linha que representa o cnpj basico(  
+            qual a chave do dic que esta criando de acordo com o objetivo de pares ****
+            qual o valor  do dic que esta criando de acordo com o objetivo de pares ** 
+        )
+    )
 
-    # cria lista vazia paraq armazenar estabelecimentos a serem criados no banco de dados
-    # cria um conjunto vazio para armazenar relações secundárias entre cnpjs e cnaes secundários
-
+    #cnae_map = cria dicionario(
+        busca objetos no model CNAE filtrenado com argumento code__in recebendo dentro de um conj de linhas(é o lote) extrai o indice 11 de cada linha que representa o cnae principal dentro do lote depois executa a função que atribui os valores para todas as rows incluidas no conj de linhas(é o lote) extrai o indice 11 de cada linha que representa o cnae principal dentro do lote(
+            qual chave do dic corresponde a linha que contem o objetivo?
+            qual valor do dic corresponde a linha que contem o objetivo?
+        )
+    )
+    
+    secondary_cnae_map = cria dicionario(
+        extrai objetos do models CNAE_SECONDARY filtrando com arg code__in recebendo o conjunto de linhas(é o lote) que extrai o indice 11 de cada linha que representa o CNAE_SECONDARY code e depois executa a função que atribui valores para todas as rows conjunto de linhas(é o lote) que extrai o indice 11 de cada linha(
+            qual chave do dic corresponde a linha que contem o objetivo?
+            qual valor do dic corresponde a linha que contem o objetivo?
+        )
+    )
+    
+    #estblishments_to_create = cria lista vazia paraq armazenar estabelecimentos a serem criados no banco de dados
+    # secondary_relations = cria um conjunto vazio para armazenar relações secundárias entre cnpjs e cnaes secundários
+    ///////////////////////////////////////////////////////////////////////////////////////////////
     #itera sobre cada linha do lote de dados
-        # obtem o id correspondente ao cnpj da linha atual com get map
-        #se não encontrar o id correspondente ao cnpj pra prox linha do loop
+        #company_id = obtem o id correspondente ao cnpj da linha atual[correspondente ao cnpj] 
+        #se não encontrar id correspondente ao cnpj da linha atual[correspondente ao cnpj]
+            pula pra proxima linha do loop
 
-        #extrai o cnpj completo composto por cnpj base[row[0]], filialrow[row[1]] e dígito verificador[row[2]]
-        # obtem o id correspondente ao cnae principal da linha atual com get([]) 
+        #complete_cnpj = extrai o cnpj completo composto por cnpj base[row[0]], filialrow[row[1]] e dígito verificador[row[2]]
+        #main_cnae_id = obtem o id correspondente mapeando (row do cnae principal[??])
 
-        # atribui objetos do model  Establishment para a lista com os dados da linha atual e adiciona à lista establishments_to_create
-        # itera sobre cada código cnae secundário da linha atual separando por virgula
-        # obtem o id correspondente ao cnae secundário da linha atual com get([]) e limpa espaços das extremidades
-        # se o id não for none, adiciona à relação secundária
-            adiciona scondary_relations cnpj completo e id secondario
 
-    # inicia uma transação atômica para garantir que todas as operações de banco de dados sejam executadas de forma consistente
-        # obtém todos os cnpjs completos das linhas a serem criadas
-        # obtém todos os cnpjs que já existem no banco de dados atribui à variável existing_cnpjs que forma conj direto de valores com values_list(flat=True)
-        # cria um lote de estabelecimentos que ainda não existem no banco de dados, ignorando conflitos
-        ////////////////linha 108//////////////////////
-```text
-CLASS Command(BaseCommand):
-    METHOD handle(*args, **options):
-        BATCH_SIZE = 5000
-        total_imported = 0
-        establishment_rows = []
-        cnpj_dir = BASE_DIR / "2026-01"
+        #establishments_to_create. adicionar(
+            Classe do model correspondente aos estabelecimentos(
+                company_id=
+                cnae_main_id=
+                cnpj=
+                establishment_type=
+                trade_name=
 
-        FOR EACH archive_path matching "Estabelecimentos*.zip" in cnpj_dir:
-            OPEN archive_path as zip_file
 
-            FOR EACH member_name inside zip_file:
-                OPEN member_name as csv_file
-                text_file = wrap csv_file as text using Latin-1 encoding
-                reader = read text_file as CSV with delimiter ";"
 
-                FOR EACH row in reader:
-                    IF row does not have 30 columns:
-                        CONTINUE
+                registration_status=
+                date_opened=
+                adress+
+                zip_code=
+                state=
+                city=
+                phone_number
+                email
+                website
+            )
+        )
 
-                    APPEND row to establishment_rows
+        para cada secondary_code in row(secondary_cnaes) separa com virgula:
+            secondary_id = dicionario correspondente ao cnaes secundarios mapeados envia(secondary_code limpa espaços das extremidades)
+            condição se secondary_cnae_id não for none
+            secondary_relations adiciona(cnpj completo, id cnae secondary)
+                
+    inicia transação atomica para garantir que todas as operações de banco de dados sejam executadas de forma consistente
+        compleete_cnpjs = inicia o conjunto
+            # obtém todos os cnpjs completos das linhas a serem criadas para cada establishment dentro da lista establishments_to_create *******revisar logica para cumprir objetivo no codigo
+        fecha o conjunto
+        existing_cnpjs = criar conjunto(
+            filtrar objetos de models Establishment(
+                    cnpj__in = complete_cnpjs
+            ). atribui valor com chave "cnpj" com argumento que forma conj direto de de valores
+        )
+        objetos do model Establishment . ativa func pra criar lote grande(
+            establishments_to_create,
+            lote,
+            arg que avalia duplicidade
+        )
 
-                    IF LENGTH(establishment_rows) == BATCH_SIZE:
-                        PROCESS_AND_PERSIST_BATCH(establishment_rows)
-                        total_imported += number of valid Establishments persisted
-                        CLEAR establishment_rows
-                        PRINT total_imported
+        persisted_establishments = filtrar objetos do model estabelecimentos(
+            cnpj__= onde vai pesquisar os cnpjs ?em qual conjunto?
+        )
+        persisted_by_cnpj = cria dicionario(
+            persisted_establishments. func que atribui valores pra lista("chave","valor")
+        )
 
-        AFTER all files are read:
-            IF establishment_rows is not empty:
-                PROCESS_AND_PERSIST_BATCH(establishment_rows)
-                total_imported += number of valid Establishments persisted
-                CLEAR establishment_rows
-                PRINT total_imported
+        existing_relations = cria conjunto(
+            filtra objetos do model responsavel pelo objetivo descrito da variavel(
+                establishments_id__in = bancio de dados persistente do cnpj(func dos valores)
+            ). func que atribui ("chave", "valor")
+        )
+        secondary_objects = [
+            modelo responsavel pelo cnae secundario(
+                    establishment_id=
+                    cnae_id=
+                    cnpj=
+            )
+            para cada chave, valor dentro de secondary_relations
+            condição se (establishment_id for igual persisted_by_cnpj envia todos os (cnpjs completos a establishment_id))
+            e (establishments_id, cnae_id) n estiver dentro existeiong_relations
+        ]
+        objetos do modelos CNAE_SECONDARY. FUNC criar lote(
+            secondary_objects,
+            tamnho do lote
+            duplicidades
+        )
+        establishments_persisted = xxxxxx-xxxxxxx
 
-FUNCTION PROCESS_AND_PERSIST_BATCH(rows):
-    cnpjs_in_batch = empty set
-    main_cnae_codes_in_batch = empty set
-    secondary_cnae_codes_in_batch = empty set
+    return xxxxx
 
-    FOR EACH row in rows:
-        ADD row[0] to cnpjs_in_batch
-        ADD row[11] to main_cnae_codes_in_batch
+class Command(BaseCommand):
+    # def add_arguments(arg padrao class, analise de dados):
+    analise de dados.func add arg("cnpj month", default=)
 
-        secondary_codes = SPLIT row[12] by comma
-        FOR EACH secondary_code in secondary_codes:
-            CLEAN whitespace from secondary_code
-            IF secondary_code is not empty:
-                ADD secondary_code to secondary_cnae_codes_in_batch
+    def handle(padrao class, arg, options):
+        batch_size
+        totalimported
+        establish_rows
+        cnpj_dir *******.***** * *[*]
 
-    company_query = Company rows where cnpj is in cnpjs_in_batch
-    company_map = dictionary created from pairs (cnpj, id)
+        para cada ****_path dentro ordem crescente(******.todos os zips("com nome.zip")):
+            abrir biblioteca zip(*****_path) as zip_file:
+                para cada member_name dentro zip_***.nomear cada row 
+                    w*** zip_file.abrir(******_****) as csv_file:
+                        text_file = io.textIOWrapper(
+                            arg,
+                            enconding=
+                        )
 
-    cnae_codes_in_batch =
-        UNION(main_cnae_codes_in_batch, secondary_cnae_codes_in_batch)
+                        reader = csv.func ler(****, delimiter=)
+                        para cada row in reader:
+                            condição diferente de 30
+                                continue
 
-    cnae_query = CNAE rows where code is in cnae_codes_in_batch
-    cnae_map = dictionary created from pairs (code, id)
+                            establishment_rows.adiciona(
+                                [values.troca por("\x00","")para cada valor dentro de linha]#confirmar no doc se pode coloca função na lista
+                                )
+                            if tamanho(row) == lote:
+                                total_imported adiciona até igualar process_and_persist_batch(
+                                    establishment_rows
+                                    lote tam
+                                )
+                                limpa establishments_rows
+                                print()
 
-    establishments_to_create = empty list
-    secondary_relations = empty list
+        if >0 and
+            *
+                *
+                *
+            *
+            *
+            *
 
-    FOR EACH row in rows:
-        company_id = company_map.get(row[0])
-
-        IF company_id does not exist:
-            RECORD or SKIP this row
-            CONTINUE
-
-        complete_cnpj = row[0] + row[1] + row[2]
-        main_cnae_id = cnae_map.get(row[11])
+if __name__ == "********":
+    command =
+    parser
+    command.execute(**vars(parser.parse_args()))
 
         establishment = Establishment(
             company_id = company_id
@@ -133,39 +215,6 @@ FUNCTION PROCESS_AND_PERSIST_BATCH(rows):
             website = None
         )
 
-        APPEND establishment to establishments_to_create
-
-        FOR EACH secondary_code in SPLIT row[12] by comma:
-            secondary_cnae_id = cnae_map.get(cleaned secondary_code)
-
-            IF secondary_cnae_id exists:
-                REMEMBER association:
-                    complete_cnpj
-                    secondary_cnae_id
-
-                APPEND association to secondary_relations
-
-    OPEN transaction.atomic:
-        bulk_create establishments_to_create, ignoring duplicate conflicts
-
-        complete_cnpjs = all complete_cnpj values in establishments_to_create
-        persisted_establishments = Establishment rows where cnpj is in complete_cnpjs
-        persisted_by_cnpj = dictionary of (cnpj, establishment_id)
-
-        secondary_objects = empty list
-
-        FOR EACH association in secondary_relations:
-            establishment_id = persisted_by_cnpj.get(association.complete_cnpj)
-            IF establishment_id exists:
-                APPEND CNAE_SECONDARY(
-                    establishment_id = establishment_id
-                    cnae_id = association.secondary_cnae_id
-                    cnpj = association.complete_cnpj
-                ) to secondary_objects
-
-        bulk_create secondary_objects, ignoring duplicate conflicts
-
-    RETURN LENGTH(establishments_to_create)
 
 
 IMPORTANT RULES:
